@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriFamilia - Planificador Familiar</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'Inter', 'sans-serif']
+                    },
+                    colors: {
+                        cream: '#F8FAF7',
+                        brand: {
+                            50: '#ECFDF5',
+                            100: '#D1FAE5',
+                            200: '#A7F3D0',
+                            400: '#34D399',
+                            500: '#10B981',
+                            600: '#059669',
+                            700: '#047857'
+                        },
+                        coral: {
+                            50: '#FFF1F2',
+                            100: '#FFE4E6',
+                            500: '#F43F5E',
+                            600: '#E11D48'
+                        },
+                        amberx: {
+                            50: '#FFFBEB',
+                            100: '#FEF3C7',
+                            500: '#F59E0B',
+                            600: '#D97706'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F8FAF7;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Scrollbar limpio */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .card-hover {
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -10px rgba(16, 185, 129, 0.16);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-gray-800 antialiased min-h-screen flex flex-col">
+
+    <!-- HEADER SUPERIOR -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-gray-100 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-brand-500 to-emerald-600 text-white flex items-center justify-center shadow-md shadow-brand-500/25">
+                        <i data-lucide="salad" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-display font-extrabold text-lg leading-none text-gray-900 tracking-tight">NutriFamilia</h1>
+                        <p class="text-[11px] font-medium text-brand-600 mt-0.5">Porciones exactas para todos</p>
+                    </div>
+                </div>
+
+                <!-- Navegación Desktop -->
+                <nav class="hidden sm:flex items-center gap-1 bg-gray-100/80 p-1 rounded-2xl">
+                    <button onclick="switchTab('family')" id="tab-desktop-family" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                        Mi Familia
+                    </button>
+                    <button onclick="switchTab('menu')" id="tab-desktop-menu" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all">
+                        <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                        Menú Semanal
+                    </button>
+                    <button onclick="switchTab('grocery')" id="tab-desktop-grocery" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all">
+                        <i data-lucide="shopping-basket" class="w-4 h-4"></i>
+                        Lista del Súper
+                        <span id="grocery-badge-desktop" class="bg-coral-500 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
+                    </button>
+                </nav>
+
+                <!-- Botón rápido añadir familiar -->
+                <button onclick="addNewMember()" class="hidden md:inline-flex items-center gap-1.5 bg-brand-50 hover:bg-brand-100 text-brand-700 font-bold text-xs px-3.5 py-2 rounded-xl transition-colors">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    + Agregar familiar
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- NAVEGACIÓN MÓVIL (PESTAÑAS) -->
+    <div class="sm:hidden sticky top-16 z-20 bg-white/95 backdrop-blur border-b border-gray-100 px-3 py-2">
+        <div class="grid grid-cols-3 gap-1.5 bg-gray-100 p-1 rounded-2xl">
+            <button onclick="switchTab('family')" id="tab-mobile-family" class="nav-btn-m py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition-all">
+                <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                Familia
+            </button>
+            <button onclick="switchTab('menu')" id="tab-mobile-menu" class="nav-btn-m py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition-all">
+                <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
+                Menú
+            </button>
+            <button onclick="switchTab('grocery')" id="tab-mobile-grocery" class="nav-btn-m py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition-all">
+                <i data-lucide="shopping-basket" class="w-3.5 h-3.5"></i>
+                Súper
+                <span id="grocery-badge-mobile" class="bg-coral-500 text-white text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ========================================================= -->
+        <!-- PESTAÑA 1: MI FAMILIA (POR DEFECTO)                        -->
+        <!-- ========================================================= -->
+        <section id="view-family" class="animate-fade space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 bg-brand-100 text-brand-700 text-xs font-extrabold px-3 py-1 rounded-full mb-2">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        Cálculo Mifflin-St Jeor en vivo
+                    </span>
+                    <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-gray-900">Mi Familia</h2>
+                    <p class="text-sm text-gray-500 mt-1">Edita las medidas de cada persona. Las calorías, porciones y lista del súper se actualizan al instante.</p>
+                </div>
+                <button onclick="addNewMember()" class="inline-flex items-center justify-center gap-2 bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm px-5 py-3 rounded-2xl shadow-lg shadow-brand-500/25 transition-all shrink-0">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    + Agregar familiar
+                </button>
+            </div>
+
+            <!-- Tarjetas de Familiares -->
+            <div id="family-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Se renderiza con JS -->
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PESTAÑA 2: MENÚ SEMANAL (7 DÍAS)                           -->
+        <!-- ========================================================= -->
+        <section id="view-menu" class="hidden animate-fade space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 bg-amberx-100 text-amberx-600 text-xs font-extrabold px-3 py-1 rounded-full mb-2">
+                        <i data-lucide="utensils" class="w-3.5 h-3.5"></i>
+                        Desayunos con Harina P.A.N. • Salsas opcionales
+                    </span>
+                    <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-gray-900">Menú Semanal</h2>
+                    <p class="text-sm text-gray-500 mt-1">Toca cualquier comida para ver los gramos exactos de cada familiar y la preparación.</p>
+                </div>
+                <button onclick="generateRandomWeek()" class="inline-flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 text-white font-bold text-sm px-5 py-3 rounded-2xl shadow-md transition-all shrink-0">
+                    <i data-lucide="shuffle" class="w-4 h-4"></i>
+                    Generar nueva semana
+                </button>
+            </div>
+
+            <!-- Selector de días -->
+            <div id="day-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <!-- Se renderiza con JS -->
+            </div>
+
+            <!-- Resumen de calorías del día base -->
+            <div class="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center font-extrabold text-sm" id="selected-day-short">LUN</div>
+                    <div>
+                        <p class="font-display font-bold text-gray-900" id="selected-day-title">Lunes</p>
+                        <p class="text-xs text-gray-500">Menú base calculado para 1,350 kcal • Adaptado a cada familiar</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold text-gray-500">Total del día (base):</span>
+                    <span id="day-total-cal" class="bg-brand-100 text-brand-700 font-extrabold text-sm px-3 py-1 rounded-full">0 kcal</span>
+                </div>
+            </div>
+
+            <!-- Tarjetas de Comidas del Día -->
+            <div id="meals-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Se renderiza con JS -->
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PESTAÑA 3: LISTA DEL SÚPER                                 -->
+        <!-- ========================================================= -->
+        <section id="view-grocery" class="hidden animate-fade space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 bg-coral-100 text-coral-600 text-xs font-extrabold px-3 py-1 rounded-full mb-2">
+                        <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>
+                        Ingredientes reales en crudo
+                    </span>
+                    <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-gray-900">Lista del Súper</h2>
+                    <p class="text-sm text-gray-500 mt-1">
+                        Calculada para los 7 días y <strong id="grocery-family-count" class="text-gray-800">4</strong> familiares.
+                        Incluye arroz crudo, Harina P.A.N., lentejas secas y la alternativa cocida de Mamá Diana.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="clearCheckedGroceries()" class="inline-flex items-center justify-center gap-1.5 bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 font-bold text-xs px-4 py-3 rounded-2xl transition-all">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        Desmarcar todo
+                    </button>
+                    <button onclick="copyGroceryList()" class="inline-flex items-center justify-center gap-2 bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm px-5 py-3 rounded-2xl shadow-lg shadow-brand-500/25 transition-all">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        Copiar lista
+                    </button>
+                </div>
+            </div>
+
+            <!-- Añadir artículo manual -->
+            <form onsubmit="addManualGrocery(event)" class="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm flex flex-col sm:flex-row gap-2.5">
+                <input id="manual-name" type="text" placeholder="Añadir artículo extra (ej: Café, servilletas...)" class="flex-1 px-4 py-2.5 bg-cream border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" required>
+                <input id="manual-qty" type="text" placeholder="Cantidad (ej: 1 bolsa)" class="w-full sm:w-40 px-4 py-2.5 bg-cream border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
+                <select id="manual-cat" class="w-full sm:w-48 px-3 py-2.5 bg-cream border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
+                    <option value="Carnes y Huevos">Carnes y Huevos</option>
+                    <option value="Verduras y Frutas">Verduras y Frutas</option>
+                    <option value="Despensa y Granos">Despensa y Granos</option>
+                    <option value="Lácteos">Lácteos</option>
+                    <option value="Otros">Otros</option>
+                </select>
+                <button type="submit" class="bg-gray-900 hover:bg-gray-800 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition-colors shrink-0">
+                    + Añadir
+                </button>
+            </form>
+
+            <!-- Categorías de la lista -->
+            <div id="grocery-container" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Se renderiza con JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-gray-400">
+        NutriFamilia • Tus datos se guardan automáticamente en este dispositivo.
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- MODAL DE RECETA Y PORCIONES EXACTAS                       -->
+    <!-- ========================================================= -->
+    <div id="recipe-modal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4 bg-gray-900/50 backdrop-blur-sm">
+        <div class="bg-white w-full sm:max-w-3xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fade">
+            <!-- Banner superior -->
+            <div id="modal-banner" class="relative p-6 sm:p-7 text-white rounded-t-3xl flex items-start justify-between gap-4 bg-gradient-to-r from-brand-500 to-emerald-600">
+                <div class="flex items-start gap-4">
+                    <div id="modal-emoji" class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-3xl shrink-0">🍳</div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                            <span id="modal-type-badge" class="text-[11px] font-extrabold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">desayuno</span>
+                            <span id="modal-time-badge" class="text-[11px] font-bold bg-black/15 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1"></span>
+                            <span id="modal-cal-badge" class="text-[11px] font-bold bg-black/15 px-2.5 py-0.5 rounded-full"></span>
+                        </div>
+                        <h3 id="modal-title" class="font-display font-extrabold text-xl sm:text-2xl leading-tight"></h3>
+                    </div>
+                </div>
+                <button onclick="closeRecipeModal()" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center shrink-0 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Cuerpo scrollable -->
+            <div class="overflow-y-auto p-5 sm:p-7 space-y-6 bg-cream">
+
+                <!-- Aviso destacado para Mamá Diana -->
+                <div id="modal-mama-box" class="hidden bg-amberx-50 border-l-4 border-amberx-500 rounded-r-2xl p-4 flex items-start gap-3 shadow-sm">
+                    <div class="w-9 h-9 rounded-xl bg-amberx-100 text-amberx-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="flame" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="font-bold text-sm text-amberx-600">Alternativa para Mamá Diana (Sin verduras frescas)</p>
+                        <p id="modal-mama-note" class="text-sm text-gray-800 mt-0.5"></p>
+                    </div>
+                </div>
+
+                <!-- Salsa complementaria opcional (solo almuerzo/cena) -->
+                <div id="modal-sauce-box" class="hidden bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 text-xl" id="modal-sauce-emoji">🥣</div>
+                        <div>
+                            <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Salsa complementaria (opcional)</p>
+                            <p id="modal-sauce-name" class="font-bold text-sm text-gray-900"></p>
+                            <p id="modal-sauce-desc" class="text-xs text-gray-600 mt-0.5"></p>
+                        </div>
+                    </div>
+                    <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-white border border-emerald-200 px-3.5 py-2.5 rounded-xl text-xs font-bold text-emerald-800 shrink-0 shadow-sm hover:bg-emerald-50 transition-colors">
+                        <input type="checkbox" id="modal-sauce-toggle" onchange="toggleOptionalSauce()" class="w-4 h-4 rounded text-brand-500 focus:ring-brand-400">
+                        Incluir salsa complementaria en receta y súper
+                    </label>
+                </div>
+
+                <!-- Porciones exactas por familiar -->
+                <div>
+                    <h4 class="font-display font-bold text-base text-gray-900 mb-3 flex items-center gap-2">
+                        <i data-lucide="scale" class="w-4 h-4 text-brand-600"></i>
+                        Porciones exactas para tu familia
+                    </h4>
+                    <div id="modal-portions-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <!-- Se renderiza con JS -->
+                    </div>
+                </div>
+
+                <!-- Paso a paso -->
+                <div class="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
+                    <h4 class="font-display font-bold text-base text-gray-900 mb-3 flex items-center gap-2">
+                        <i data-lucide="chef-hat" class="w-4 h-4 text-coral-500"></i>
+                        Preparación paso a paso
+                    </h4>
+                    <ol id="modal-steps" class="space-y-3">
+                        <!-- Se renderiza con JS -->
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICACIONES -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] hidden bg-gray-900 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-2xl shadow-xl flex items-center gap-2">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-400"></i>
+        <span id="toast-msg">Guardado</span>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TODO EL JAVASCRIPT DENTRO DE <script>                     -->
+    <!-- ========================================================= -->
+    <script>
+        const DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+        const BASE_CAL = 1350; // Base de las recetas para calcular el factor proporcional
+
+        const CARD_THEMES = {
+            emerald: { border: 'border-emerald-200', badge: 'bg-emerald-100 text-emerald-800', iconBg: 'bg-emerald-100 text-emerald-700', ring: 'ring-emerald-100' },
+            sky:     { border: 'border-sky-200',     badge: 'bg-sky-100 text-sky-800',         iconBg: 'bg-sky-100 text-sky-700',         ring: 'ring-sky-100' },
+            amber:   { border: 'border-amber-200',   badge: 'bg-amber-100 text-amber-800',     iconBg: 'bg-amber-100 text-amber-700',     ring: 'ring-amber-100' },
+            rose:    { border: 'border-rose-200',    badge: 'bg-rose-100 text-rose-800',       iconBg: 'bg-rose-100 text-rose-700',       ring: 'ring-rose-100' },
+            violet:  { border: 'border-violet-200',  badge: 'bg-violet-100 text-violet-800',   iconBg: 'bg-violet-100 text-violet-700',   ring: 'ring-violet-100' }
+        };
+
+        const DEFAULT_FAMILY = [
+            { id: 'f1', name: 'Darling', age: 19, weight: 66.7, height: 165, sex: 'F', activity: 1.375, goal: 'deficit', noFreshVeg: false, color: 'emerald' },
+            { id: 'f2', name: 'Papá Edison', age: 46, weight: 88, height: 174, sex: 'M', activity: 1.375, goal: 'deficit', noFreshVeg: false, color: 'sky' },
+            { id: 'f3', name: 'Mamá Diana', age: 44, weight: 70, height: 160, sex: 'F', activity: 1.375, goal: 'deficit', noFreshVeg: true, color: 'amber' },
+            { id: 'f4', name: 'Hermana', age: 14, weight: 52, height: 158, sex: 'F', activity: 1.55, goal: 'maintain', noFreshVeg: false, color: 'rose' }
+        ];
+
+        const OPTIONAL_SAUCES = {
+            sa1: {
+                id: 'sa1', emoji: '🥣', name: 'Salsa de yogur griego y ajo',
+                desc: 'Cremosa y ligera. Ideal para pechuga a la plancha, pollo o pescado.', cal: 40,
+                rawItems: [
+                    { name: 'Yogur griego sin azúcar', qty: 40, unit: 'g', cat: 'Lácteos' },
+                    { name: 'Ajo en polvo y limón', qty: 5, unit: 'g', cat: 'Otros' }
+                ]
+            },
+            sa2: {
+                id: 'sa2', emoji: '🌿', name: 'Chimichurri ligero casero',
+                desc: 'Perejil, ajo, orégano, vinagre y gotas de aceite de oliva.', cal: 35,
+                rawItems: [
+                    { name: 'Perejil y cilantro fresco', qty: 10, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Aceite de oliva', qty: 4, unit: 'g', cat: 'Otros' }
+                ]
+            },
+            sa3: {
+                id: 'sa3', emoji: '🌶️', name: 'Ají casero suave',
+                desc: 'Tomate, cebolla larga, cilantro, limón y pizca de ají.', cal: 20,
+                rawItems: [
+                    { name: 'Tomate chonto', qty: 30, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Cebolla larga', qty: 15, unit: 'g', cat: 'Verduras y Frutas' }
+                ]
+            }
+        };
+
+        const RECIPES = [
+            // =========================================================
+            // 7 DESAYUNOS VARIADOS Y NORMALITOS (NO AREPA TODOS LOS DÍAS)
+            // =========================================================
+            {
+                id: 'd1', type: 'desayuno', emoji: '🍳', name: 'Arepa de maíz (Harina P.A.N.) con huevos pericos y queso fresco', time: '15 min', cal: 320,
+                mamaNote: 'Todo va cocido: sofríe bien el tomate y la cebolla en los huevos pericos.',
+                ingredients: [
+                    { name: 'Arepa de maíz (Harina P.A.N.)', qty: 1, unit: 'und', cat: 'Despensa y Granos' },
+                    { name: 'Huevo', qty: 2, unit: 'und', cat: 'Carnes y Huevos' },
+                    { name: 'Queso fresco bajo en grasa', qty: 25, unit: 'g', cat: 'Lácteos' },
+                    { name: 'Tomate y cebolla (pericos)', qty: 55, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                rawItems: [
+                    { name: 'Harina P.A.N. (harina de maíz precocida)', qty: 45, unit: 'g', cat: 'Despensa y Granos' },
+                    { name: 'Huevo', qty: 2, unit: 'und', cat: 'Carnes y Huevos' },
+                    { name: 'Queso fresco bajo en grasa', qty: 25, unit: 'g', cat: 'Lácteos' },
+                    { name: 'Tomate chonto', qty: 35, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Cebolla larga', qty: 20, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                steps: [
+                    'Amasa la Harina P.A.N. con agua tibia y sal; arma la arepa y ásala hasta dorar por ambos lados.',
+                    'Sofríe el tomate y la cebolla picados con gotas de aceite hasta hacer un hogao suave.',
+                    'Agrega los huevos batidos, cocina a fuego bajo y sirve sobre la arepa con queso rallado.'
+                ]
+            },
+            {
+                id: 'd2', type: 'desayuno', emoji: '🥪', name: 'Tostadas con huevos revueltos, jamón de pavo/pollo y queso', time: '10 min', cal: 315,
+                mamaNote: 'Apto para Mamá Diana: todo va cocido y calentado en sartén.',
+                ingredients: [
+                    { name: 'Pan tajado integral', qty: 2, unit: 'und', cat: 'Despensa y Granos' },
+                    { name: 'Huevo', qty: 2, unit: 'und', cat: 'Carnes y Huevos' },
+                    { name: 'Jamón de pavo o pollo', qty: 30, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Queso bajo en grasa', qty: 20, unit: 'g', cat: 'Lácteos' }
+                ],
+                rawItems: [
+                    { name: 'Pan tajado integral', qty: 2, unit: 'und', cat: 'Despensa y Granos' },
+                    { name: 'Huevo', qty: 2, unit: 'und', cat: 'Carnes y Huevos' },
+                    { name: 'Jamón de pavo o pollo', qty: 30, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Queso bajo en grasa', qty: 20, unit: 'g', cat: 'Lácteos' }
+                ],
+                steps: [
+                    'Tuesta ligeramente las tajadas de pan integral en sartén o tostadora.',
+                    'Bate los huevos con una pizca de sal y revuelve con el jamón picado en cuadritos.',
+                    'Sirve sobre las tostadas y acompaña con el queso bajo en grasa.'
+                ]
+            },
+            {
+                id: 'd3', type: 'desayuno', emoji: '🥣', name: 'Bowl de yogur griego con banano/fresa, granola y chía', time: '5 min', cal: 310,
+                mamaNote: 'Apto para Mamá Diana: no lleva verduras frescas.',
+                ingredients: [
+                    { name: 'Yogur griego sin azúcar', qty: 150, unit: 'g', cat: 'Lácteos' },
+                    { name: 'Banano o fresas', qty: 80, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Granola sin azúcar añadida', qty: 30, unit: 'g', cat: 'Despensa y Granos' },
+                    { name: 'Semillas de chía', qty: 8, unit: 'g', cat: 'Otros' }
+                ],
+                rawItems: [
+                    { name: 'Yogur griego sin azúcar', qty: 150, unit: 'g', cat: 'Lácteos' },
+                    { name: 'Banano maduro', qty: 40, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Fresas', qty: 40, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Granola sin azúcar añadida', qty: 30, unit: 'g', cat: 'Despensa y Granos' },
+                    { name: 'Semillas de chía', qty: 8, unit: 'g', cat: 'Otros' }
+                ],
+                steps: [
+                    'Sirve el yogur griego bien frío en un bowl.',
+                    'Agrega las rodajas de banano y fresas lavadas.',
+                    'Termina con la granola y las semillas de chía por encima.'
+                ]
+            },
+            {
+                id: 'd4', type: 'desayuno', emoji: '🥘', name: 'Calentado saludable de frijoles (del miércoles) con arroz y huevo', time: '12 min', cal: 345,
+                mamaNote: '¡100% apto para Mamá Diana! Todo va cocido y salteado en el hogao.',
+                ingredients: [
+                    { name: 'Frijoles cocidos (extra del miércoles)', qty: 90, unit: 'g', cat: 'Despensa y Granos' },
+                    { name: 'Arroz cocido', qty: 70, unit: 'g', cat: 'Despensa y Granos' },
+                    { name: 'Huevo', qty: 1, unit: 'und', cat: 'Carnes y Huevos' },
+                    { name: 'Arepa pequeña opcional (Harina P.A.N.)', qty: 0.5, unit: 'und', cat: 'Despensa y Granos' }
+                ],
+                rawItems: [
+                    { name: 'Frijoles rojos secos (extra del miércoles)', qty: 34, unit: 'g', cat: 'Despensa y Granos' },
+                    { name: 'Arroz crudo', qty: 27, unit: 'g', cat: 'Despensa y Granos' },
+                    { name: 'Huevo', qty: 1, unit: 'und', cat: 'Carnes y Huevos' },
+                    { name: 'Harina P.A.N. (harina de maíz precocida)', qty: 23, unit: 'g', cat: 'Despensa y Granos' }
+                ],
+                steps: [
+                    'Sofríe un poco de cebolla larga y tomate con gotas de aceite.',
+                    'Agrega los frijoles guardados de la Bandeja Paisa Fit del miércoles y el arroz cocido; mezcla hasta calentar bien.',
+                    'Sirve con un huevo a la plancha y media arepa de Harina P.A.N. si deseas.'
+                ]
+            },
+            {
+                id: 'd5', type: 'desayuno', emoji: '🥞', name: 'Pancakes caseros de avena y banano con toque de miel', time: '12 min', cal: 325,
+                mamaNote: null,
+                ingredients: [
+                    { name: 'Banano maduro', qty: 70, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Avena en hojuelas', qty: 40, unit: 'g', cat: 'Despensa y Granos' },
+                    { name: 'Huevo', qty: 2, unit: 'und', cat: 'Carnes y Huevos' },
+                    { name: 'Miel de abejas (toque)', qty: 8, unit: 'g', cat: 'Otros' }
+                ],
+                rawItems: [
+                    { name: 'Banano maduro', qty: 70, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Avena en hojuelas', qty: 40, unit: 'g', cat: 'Despensa y Granos' },
+                    { name: 'Huevo', qty: 2, unit: 'und', cat: 'Carnes y Huevos' },
+                    { name: 'Miel de abejas', qty: 8, unit: 'g', cat: 'Otros' }
+                ],
+                steps: [
+                    'Licúa el banano maduro, los huevos, la avena y una pizca de canela.',
+                    'Vierte porciones en sartén antiadherente a fuego medio-bajo.',
+                    'Voltea cuando salgan burbujas, dora 2 minutos más y sirve con un toque de miel.'
+                ]
+            },
+            {
+                id: 'd6', type: 'desayuno', emoji: '🍗', name: 'Arepa de maíz (Harina P.A.N.) con pollo desmechado en guiso suave y queso', time: '15 min', cal: 330,
+                mamaNote: 'Apto para Mamá Diana: el pollo va en guiso suave cocido.',
+                ingredients: [
+                    { name: 'Arepa de maíz (Harina P.A.N.)', qty: 1, unit: 'und', cat: 'Despensa y Granos' },
+                    { name: 'Pollo desmechado en guiso', qty: 75, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Queso fresco bajo en grasa', qty: 20, unit: 'g', cat: 'Lácteos' }
+                ],
+                rawItems: [
+                    { name: 'Harina P.A.N. (harina de maíz precocida)', qty: 45, unit: 'g', cat: 'Despensa y Granos' },
+                    { name: 'Pechuga de pollo cruda', qty: 85, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Queso fresco bajo en grasa', qty: 20, unit: 'g', cat: 'Lácteos' },
+                    { name: 'Tomate chonto', qty: 35, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                steps: [
+                    'Prepara y asa la arepa con Harina P.A.N., agua tibia y una pizca de sal.',
+                    'Calienta el pollo desmechado en guiso suave de tomate y cebolla.',
+                    'Sirve el pollo sobre la arepa y acompaña con el queso fresco.'
+                ]
+            },
+            {
+                id: 'd7', type: 'desayuno', emoji: '🥪', name: 'Sándwich casero integral con huevo a la plancha, jamón y queso derretido', time: '10 min', cal: 335,
+                mamaNote: 'Apto para Mamá Diana: todo va caliente y cocido.',
+                ingredients: [
+                    { name: 'Pan tajado integral', qty: 2, unit: 'und', cat: 'Despensa y Granos' },
+                    { name: 'Huevo a la plancha', qty: 1, unit: 'und', cat: 'Carnes y Huevos' },
+                    { name: 'Jamón de pavo o pollo', qty: 35, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Queso bajo en grasa (tajada)', qty: 25, unit: 'g', cat: 'Lácteos' }
+                ],
+                rawItems: [
+                    { name: 'Pan tajado integral', qty: 2, unit: 'und', cat: 'Despensa y Granos' },
+                    { name: 'Huevo', qty: 1, unit: 'und', cat: 'Carnes y Huevos' },
+                    { name: 'Jamón de pavo o pollo', qty: 35, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Queso bajo en grasa', qty: 25, unit: 'g', cat: 'Lácteos' }
+                ],
+                steps: [
+                    'Asa el huevo a la plancha en sartén antiadherente con pizca de sal.',
+                    'Arma el sándwich con el jamón, el queso y el huevo caliente.',
+                    'Dora el sándwich 2 minutos por lado en la sartén para derretir el queso.'
+                ]
+            },
+
+            // =========================================================
+            // 7 ALMUERZOS TOTALMENTE DIFERENTES (CERO PESCADO/CALABACÍN)
+            // =========================================================
+            {
+                id: 'a1', type: 'almuerzo', emoji: '🍗', name: 'Pollo a la plancha con arroz y ensalada fresca', time: '30 min', cal: 465,
+                sauceId: 'sa1',
+                mamaNote: 'Ensalada fresca de lechuga, tomate y pepino para los demás. Para Mamá Diana: preparar aparte un guiso cocido de tomate, cebolla y habichuela o zanahoria salteada.',
+                ingredients: [
+                    { name: 'Pechuga de pollo', qty: 150, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Arroz cocido', qty: 110, unit: 'g', cat: 'Despensa y Granos' },
+                    { name: 'Ensalada fresca (lechuga, tomate, pepino)', qty: 100, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Guiso cocido Mamá (tomate/habichuela)', qty: 70, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                rawItems: [
+                    { name: 'Pechuga de pollo cruda', qty: 165, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Arroz crudo', qty: 42, unit: 'g', cat: 'Despensa y Granos' },
+                    { name: 'Lechuga fresca', qty: 40, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Pepino cohombro', qty: 35, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Tomate chonto', qty: 55, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Habichuela y zanahoria', qty: 45, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                steps: [
+                    'Sazona la pechuga con ajo, páprika, comino y sal; ásala 5 min por lado.',
+                    'Cocina el arroz de forma habitual con muy poca sal.',
+                    'Arma la ensalada fresca con lechuga, tomate, pepino y limón para quienes comen verduras crudas.',
+                    'Para Mamá Diana, sofríe aparte un guiso de tomate, cebolla y habichuela/zanahoria hasta que quede tierno.'
+                ]
+            },
+            {
+                id: 'a2', type: 'almuerzo', emoji: '🥩', name: 'Carne asada a la plancha con chimichurri y yuca cocida', time: '30 min', cal: 470,
+                sauceId: 'sa2',
+                mamaNote: 'Para los demás: ensalada fresca de tomate y aguacate. Para Mamá Diana: sirve la carne con hogao cocido de tomate y cebolla larga.',
+                ingredients: [
+                    { name: 'Carne de res magra (lomo/cadera)', qty: 145, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Yuca cocida', qty: 120, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Ensalada fresca / Hogao cocido Mamá', qty: 90, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                rawItems: [
+                    { name: 'Carne de res magra', qty: 160, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Yuca fresca', qty: 120, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Tomate chonto', qty: 55, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Aguacate', qty: 30, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Cebolla larga', qty: 25, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                steps: [
+                    'Cocina la yuca en agua con sal hasta que ablande bien.',
+                    'Sazona la carne con ajo, sal y pimienta; ásala en plancha bien caliente al término deseado.',
+                    'Sirve con ensalada fresca de tomate y aguacate (y hogao cocido aparte para Mamá Diana).'
+                ]
+            },
+            {
+                id: 'a3', type: 'almuerzo', emoji: '🍲', name: 'Bandeja Paisa Fit (frijoles extra para el calentado del jueves)', time: '45 min', cal: 520,
+                sauceId: 'sa3',
+                mamaNote: '¡Casi todo va cocido! Para Mamá Diana: acompaña los frijoles, carne y plátano con hogao cocido en lugar de aguacate si lo prefiere.',
+                ingredients: [
+                    { name: 'Frijoles rojos cocidos', qty: 120, unit: 'g', cat: 'Despensa y Granos' },
+                    { name: 'Carne molida magra', qty: 110, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Arroz cocido', qty: 90, unit: 'g', cat: 'Despensa y Granos' },
+                    { name: 'Plátano maduro asado', qty: 65, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Huevo cocido o a la plancha', qty: 1, unit: 'und', cat: 'Carnes y Huevos' },
+                    { name: 'Aguacate', qty: 30, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                rawItems: [
+                    { name: 'Frijoles rojos secos (almuerzo miércoles)', qty: 45, unit: 'g', cat: 'Despensa y Granos' },
+                    { name: 'Carne molida magra', qty: 125, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Arroz crudo', qty: 35, unit: 'g', cat: 'Despensa y Granos' },
+                    { name: 'Plátano maduro', qty: 65, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Huevo', qty: 1, unit: 'und', cat: 'Carnes y Huevos' },
+                    { name: 'Aguacate', qty: 30, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                steps: [
+                    'Cocina los frijoles rojos con zanahoria y hogao (reserva el extra calculado para el calentado del jueves).',
+                    'Sofríe la carne molida magra con ajo, comino, páprika y sal.',
+                    'Asa las tajadas de plátano maduro en freidora de aire a 180°C por 12 min y prepara el huevo.',
+                    'Sirve todo estilo Bandeja Paisa Fit con arroz y aguacate.'
+                ]
+            },
+            {
+                id: 'a4', type: 'almuerzo', emoji: '🥢', name: 'Bowl de lomo de cerdo asado con arroz y ensalada fresca', time: '35 min', cal: 465,
+                sauceId: 'sa1',
+                mamaNote: 'Para los demás: ensalada fresca de repollo/lechuga y tomate. Para Mamá Diana: zanahoria y habichuela salteadas bien cocidas en sartén.',
+                ingredients: [
+                    { name: 'Lomo de cerdo magro', qty: 145, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Arroz cocido', qty: 105, unit: 'g', cat: 'Despensa y Granos' },
+                    { name: 'Ensalada fresca / Verdura salteada Mamá', qty: 100, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                rawItems: [
+                    { name: 'Lomo de cerdo magro', qty: 160, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Arroz crudo', qty: 40, unit: 'g', cat: 'Despensa y Granos' },
+                    { name: 'Lechuga fresca', qty: 40, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Tomate chonto', qty: 40, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Habichuela y zanahoria', qty: 50, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                steps: [
+                    'Adoba el lomo de cerdo en cubos o medallones con ajo, limón, mostaza ligera y sal.',
+                    'Ásalo en sartén o air fryer 12-14 min hasta dorar y quedar jugoso.',
+                    'Arma el bowl con el arroz cocido, el cerdo y la ensalada fresca (o habichuela/zanahoria cocida para Mamá Diana).'
+                ]
+            },
+            {
+                id: 'a5', type: 'almuerzo', emoji: '🍄', name: 'Pechuga en salsa de champiñones ligera con papa cocida', time: '30 min', cal: 455,
+                sauceId: 'sa2',
+                mamaNote: '¡100% apto para Mamá Diana! Los champiñones y la salsa van completamente cocidos.',
+                ingredients: [
+                    { name: 'Pechuga de pollo', qty: 145, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Champiñones laminados', qty: 80, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Papa común', qty: 125, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Yogur griego o leche descremada (salsa)', qty: 40, unit: 'g', cat: 'Lácteos' }
+                ],
+                rawItems: [
+                    { name: 'Pechuga de pollo cruda', qty: 160, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Champiñones frescos', qty: 80, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Papa común', qty: 125, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Yogur griego sin azúcar', qty: 40, unit: 'g', cat: 'Lácteos' }
+                ],
+                steps: [
+                    'Cocina las papas en agua con sal hasta que estén suaves.',
+                    'Asa la pechuga en sartén con ajo y pimienta; retira y en la misma sartén saltea los champiñones.',
+                    'Agrega el yogur griego o un chorrito de leche con pizca de nuez moscada a fuego bajo para hacer la salsa ligera.'
+                ]
+            },
+            {
+                id: 'a6', type: 'almuerzo', emoji: '🥘', name: 'Bowl criollo de carne molida magra con tajadas al air fryer', time: '30 min', cal: 480,
+                sauceId: 'sa3',
+                mamaNote: 'Para los demás: pico de gallo fresco opcional. Para Mamá Diana: sofríe la carne con abundante tomate, cebolla y pimentón cocidos.',
+                ingredients: [
+                    { name: 'Carne molida magra', qty: 135, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Arroz cocido', qty: 95, unit: 'g', cat: 'Despensa y Granos' },
+                    { name: 'Plátano maduro en tajadas', qty: 75, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Tomate, cebolla y pimentón', qty: 75, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                rawItems: [
+                    { name: 'Carne molida magra', qty: 150, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Arroz crudo', qty: 36, unit: 'g', cat: 'Despensa y Granos' },
+                    { name: 'Plátano maduro', qty: 75, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Tomate chonto', qty: 45, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Pimentón', qty: 30, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                steps: [
+                    'Corta el plátano en tajadas delgadas y cocina en freidora de aire a 180°C por 12 minutos.',
+                    'Guisa la carne molida magra con tomate, cebolla y pimentón picados.',
+                    'Sirve en bowl sobre el arroz con las tajadas doradas por encima.'
+                ]
+            },
+            {
+                id: 'a7', type: 'almuerzo', emoji: '🍲', name: 'Pollo guisado criollo con lentejas y arroz', time: '40 min', cal: 495,
+                sauceId: 'sa3',
+                mamaNote: '¡100% apto para Mamá Diana! Receta completamente guisada y reconfortante.',
+                ingredients: [
+                    { name: 'Pechuga o muslo sin piel', qty: 140, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Lentejas cocidas', qty: 100, unit: 'g', cat: 'Despensa y Granos' },
+                    { name: 'Arroz cocido', qty: 85, unit: 'g', cat: 'Despensa y Granos' },
+                    { name: 'Tomate y pimentón', qty: 80, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                rawItems: [
+                    { name: 'Muslo o pechuga de pollo cruda', qty: 155, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Lentejas secas', qty: 38, unit: 'g', cat: 'Despensa y Granos' },
+                    { name: 'Arroz crudo', qty: 32, unit: 'g', cat: 'Despensa y Granos' },
+                    { name: 'Tomate chonto', qty: 50, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Pimentón', qty: 30, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                steps: [
+                    'Haz un sofrito con tomate, pimentón y cebolla picados.',
+                    'Agrega el pollo en presas, cubre con un poco de agua y cocina 20 minutos.',
+                    'Cocina las lentejas desde secas hasta que estén blandas y sirve con el arroz.'
+                ]
+            },
+
+            // =========================================================
+            // 7 CENAS TOTALMENTE DIFERENTES (CERO PESCADO/ATÚN/CALABACÍN)
+            // =========================================================
+            {
+                id: 'c1', type: 'cena', emoji: '🌮', name: 'Pollo desmechado en salsa con arepa', time: '20 min', cal: 315,
+                sauceId: 'sa1',
+                mamaNote: 'Apto para Mamá Diana: el pollo va en salsa de tomate cocida.',
+                ingredients: [
+                    { name: 'Pechuga desmechada', qty: 110, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Arepa de maíz (Harina P.A.N.)', qty: 1, unit: 'und', cat: 'Despensa y Granos' },
+                    { name: 'Tomate y cebolla', qty: 70, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                rawItems: [
+                    { name: 'Pechuga de pollo cruda', qty: 120, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Harina P.A.N. (harina de maíz precocida)', qty: 45, unit: 'g', cat: 'Despensa y Granos' },
+                    { name: 'Tomate chonto', qty: 45, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Cebolla larga', qty: 25, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                steps: [
+                    'Prepara una salsa rápida con tomate, cebolla y ajo en sartén.',
+                    'Incorpora el pollo desmechado y deja hervir 5 minutos.',
+                    'Asa la arepa hecha con Harina P.A.N. y sirve el pollo encima.'
+                ]
+            },
+            {
+                id: 'c2', type: 'cena', emoji: '🥣', name: 'Ajiaco / sopa ligera de pollo, papa y mazorca', time: '30 min', cal: 300,
+                sauceId: 'sa3',
+                mamaNote: '¡Excelente para Mamá Diana! Todas las verduras van cocidas en el caldo.',
+                ingredients: [
+                    { name: 'Pechuga de pollo', qty: 110, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Papa criolla y común', qty: 110, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Mazorca desgranada o en trozo', qty: 50, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                rawItems: [
+                    { name: 'Pechuga de pollo cruda', qty: 120, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Papa común', qty: 110, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Mazorca dulce', qty: 50, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                steps: [
+                    'Pon a hervir agua con cebolla larga, ajo y guascas/cilantro al gusto.',
+                    'Agrega el pollo, la papa en láminas y la mazorca.',
+                    'Cocina 20-25 minutos hasta que la papa espese ligeramente el caldo.'
+                ]
+            },
+            {
+                id: 'c3', type: 'cena', emoji: '🌯', name: 'Wraps de pollo a la plancha, queso y verduras', time: '15 min', cal: 315,
+                sauceId: 'sa1',
+                mamaNote: 'Para los demás: con lechuga y tomate fresco. Para Mamá Diana: pollo salteado con cebolla y pimentón cocidos.',
+                ingredients: [
+                    { name: 'Tortilla integral', qty: 1, unit: 'und', cat: 'Despensa y Granos' },
+                    { name: 'Pechuga de pollo en tiras', qty: 105, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Queso fresco bajo en grasa', qty: 20, unit: 'g', cat: 'Lácteos' },
+                    { name: 'Lechuga/tomate o pimentón salteado', qty: 65, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                rawItems: [
+                    { name: 'Tortillas integrales', qty: 1, unit: 'und', cat: 'Despensa y Granos' },
+                    { name: 'Pechuga de pollo cruda', qty: 115, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Queso fresco bajo en grasa', qty: 20, unit: 'g', cat: 'Lácteos' },
+                    { name: 'Lechuga fresca', qty: 30, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Pimentón', qty: 35, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                steps: [
+                    'Asa las tiras de pechuga con ajo, páprika y sal.',
+                    'Arma el wrap con el pollo, queso y lechuga/tomate fresco (o pimentón y cebolla salteados para Mamá Diana).',
+                    'Dora el wrap 1 minuto por lado en la sartén antes de servir.'
+                ]
+            },
+            {
+                id: 'c4', type: 'cena', emoji: '🥩', name: 'Carne de res en tiras salteadas con papa dorada', time: '25 min', cal: 325,
+                sauceId: 'sa2',
+                mamaNote: '¡100% apto para Mamá Diana! Todo va bien salteado y cocido.',
+                ingredients: [
+                    { name: 'Carne de res magra en tiras', qty: 110, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Papa en cascos (air fryer)', qty: 110, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Cebolla y pimentón salteados', qty: 75, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                rawItems: [
+                    { name: 'Carne de res magra', qty: 120, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Papa común', qty: 110, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Cebolla larga', qty: 35, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Pimentón', qty: 40, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                steps: [
+                    'Corta la papa en cascos y dora en freidora de aire a 190°C por 15 minutos.',
+                    'Saltea las tiras de carne de res con cebolla y pimentón a fuego medio-alto.',
+                    'Sirve caliente acompañado de las papas doradas.'
+                ]
+            },
+            {
+                id: 'c5', type: 'cena', emoji: '🍢', name: 'Pinchos de lomo de cerdo y pimentón con arepa pequeña', time: '20 min', cal: 320,
+                sauceId: 'sa3',
+                mamaNote: '¡Apto para Mamá Diana! El pimentón y la cebolla van asados junto al cerdo.',
+                ingredients: [
+                    { name: 'Lomo de cerdo en cubos', qty: 110, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Pimentón y cebolla en cuadros', qty: 65, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Arepa pequeña (Harina P.A.N.)', qty: 0.7, unit: 'und', cat: 'Despensa y Granos' }
+                ],
+                rawItems: [
+                    { name: 'Lomo de cerdo magro', qty: 120, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Pimentón', qty: 40, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Cebolla larga', qty: 25, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Harina P.A.N. (harina de maíz precocida)', qty: 32, unit: 'g', cat: 'Despensa y Granos' }
+                ],
+                steps: [
+                    'Arma los pinchos alternando cubos de lomo de cerdo, pimentón y cebolla.',
+                    'Ásalos en plancha o air fryer 12 min girando a mitad de cocción.',
+                    'Acompaña con una arepa pequeña hecha con Harina P.A.N.'
+                ]
+            },
+            {
+                id: 'c6', type: 'cena', emoji: '🍳', name: 'Tortilla de jamón de pavo/pollo, espinaca y queso', time: '12 min', cal: 295,
+                sauceId: 'sa1',
+                mamaNote: 'Apto para Mamá Diana: la espinaca va cocida dentro de la tortilla.',
+                ingredients: [
+                    { name: 'Huevo', qty: 2, unit: 'und', cat: 'Carnes y Huevos' },
+                    { name: 'Jamón de pavo o pollo', qty: 40, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Queso fresco bajo en grasa', qty: 25, unit: 'g', cat: 'Lácteos' },
+                    { name: 'Espinaca fresca', qty: 35, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                rawItems: [
+                    { name: 'Huevo', qty: 2, unit: 'und', cat: 'Carnes y Huevos' },
+                    { name: 'Jamón de pavo o pollo', qty: 40, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Queso fresco bajo en grasa', qty: 25, unit: 'g', cat: 'Lácteos' },
+                    { name: 'Espinaca fresca', qty: 35, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                steps: [
+                    'Saltea la espinaca y el jamón picado en sartén por 2 minutos.',
+                    'Vierte los huevos batidos con pizca de sal y cocina a fuego bajo.',
+                    'Agrega el queso, dobla la tortilla y sirve caliente.'
+                ]
+            },
+            {
+                id: 'c7', type: 'cena', emoji: '🥣', name: 'Crema casera de ahuyama y zanahoria con pollo desmechado', time: '25 min', cal: 290,
+                sauceId: 'sa3',
+                mamaNote: '¡Ideal para Mamá Diana! Completamente cocida y suave.',
+                ingredients: [
+                    { name: 'Ahuyama y zanahoria', qty: 150, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Pechuga desmechada', qty: 100, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Yogur griego o leche (toque)', qty: 25, unit: 'g', cat: 'Lácteos' }
+                ],
+                rawItems: [
+                    { name: 'Ahuyama', qty: 95, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Habichuela y zanahoria', qty: 55, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Pechuga de pollo cruda', qty: 110, unit: 'g', cat: 'Carnes y Huevos' },
+                    { name: 'Yogur griego sin azúcar', qty: 25, unit: 'g', cat: 'Lácteos' }
+                ],
+                steps: [
+                    'Hierve la ahuyama y la zanahoria con ajo y cebolla hasta que estén bien blandas.',
+                    'Licúa con un poco del caldo y el toque de yogur griego hasta lograr una crema suave.',
+                    'Sirve caliente con el pollo desmechado encima.'
+                ]
+            },
+
+            // =========================================================
+            // SNACKS
+            // =========================================================
+            {
+                id: 's1', type: 'snack', emoji: '🍎', name: 'Manzana con canela y maní natural', time: '3 min', cal: 135,
+                mamaNote: null,
+                ingredients: [
+                    { name: 'Manzana', qty: 100, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Maní natural sin sal', qty: 12, unit: 'g', cat: 'Otros' }
+                ],
+                rawItems: [
+                    { name: 'Manzana', qty: 100, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Maní natural sin sal', qty: 12, unit: 'g', cat: 'Otros' }
+                ],
+                steps: ['Corta la manzana en gajos, añade canela y acompaña con el puñado medido de maní.']
+            },
+            {
+                id: 's2', type: 'snack', emoji: '🥛', name: 'Yogur griego con semillas de chía', time: '2 min', cal: 120,
+                mamaNote: null,
+                ingredients: [
+                    { name: 'Yogur griego sin azúcar', qty: 110, unit: 'g', cat: 'Lácteos' },
+                    { name: 'Semillas de chía', qty: 8, unit: 'g', cat: 'Otros' }
+                ],
+                rawItems: [
+                    { name: 'Yogur griego sin azúcar', qty: 110, unit: 'g', cat: 'Lácteos' },
+                    { name: 'Semillas de chía', qty: 8, unit: 'g', cat: 'Otros' }
+                ],
+                steps: ['Mezcla el yogur con la chía y deja reposar 5 minutos antes de comer.']
+            },
+            {
+                id: 's3', type: 'snack', emoji: '🧀', name: 'Plátano maduro en cubos con queso fresco', time: '10 min', cal: 145,
+                mamaNote: null,
+                ingredients: [
+                    { name: 'Plátano maduro', qty: 60, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Queso fresco bajo en grasa', qty: 20, unit: 'g', cat: 'Lácteos' }
+                ],
+                rawItems: [
+                    { name: 'Plátano maduro', qty: 60, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Queso fresco bajo en grasa', qty: 20, unit: 'g', cat: 'Lácteos' }
+                ],
+                steps: ['Lleva los cubos de plátano al air fryer por 10 min a 180°C y sirve con el queso.']
+            },
+
+            // =========================================================
+            // 7 BEBIDAS FRÍAS Y REFRESCANTES (SIN AZÚCAR)
+            // =========================================================
+            {
+                id: 'b1', type: 'bebida', emoji: '🍋', name: 'Limonada de hierbabuena y chía bien fría', time: '4 min', cal: 20,
+                mamaNote: null,
+                ingredients: [
+                    { name: 'Limón', qty: 1, unit: 'und', cat: 'Verduras y Frutas' },
+                    { name: 'Hierbabuena', qty: 5, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Semillas de chía', qty: 5, unit: 'g', cat: 'Otros' }
+                ],
+                rawItems: [
+                    { name: 'Limón', qty: 1, unit: 'und', cat: 'Verduras y Frutas' },
+                    { name: 'Hierbabuena', qty: 5, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Semillas de chía', qty: 5, unit: 'g', cat: 'Otros' }
+                ],
+                steps: ['Exprime el limón en agua helada, agrega hierbabuena, chía y bastante hielo.']
+            },
+            {
+                id: 'b2', type: 'bebida', emoji: '🌺', name: 'Agua de jamaica helada (sin azúcar)', time: '10 min', cal: 18,
+                mamaNote: null,
+                ingredients: [
+                    { name: 'Flor de jamaica seca', qty: 12, unit: 'g', cat: 'Otros' },
+                    { name: 'Canela en astilla', qty: 1, unit: 'und', cat: 'Otros' }
+                ],
+                rawItems: [
+                    { name: 'Flor de jamaica seca', qty: 12, unit: 'g', cat: 'Otros' },
+                    { name: 'Canela en astilla', qty: 1, unit: 'und', cat: 'Otros' }
+                ],
+                steps: ['Hierve el agua con jamaica y canela por 5 min. Cuela, refrigera y sirve con bastante hielo.']
+            },
+            {
+                id: 'b3', type: 'bebida', emoji: '🥒', name: 'Limonada de pepino y menta bien fría', time: '5 min', cal: 18,
+                mamaNote: null,
+                ingredients: [
+                    { name: 'Pepino cohombro', qty: 40, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Limón', qty: 1, unit: 'und', cat: 'Verduras y Frutas' },
+                    { name: 'Hierbabuena / menta', qty: 5, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                rawItems: [
+                    { name: 'Pepino cohombro', qty: 40, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Limón', qty: 1, unit: 'und', cat: 'Verduras y Frutas' },
+                    { name: 'Hierbabuena', qty: 5, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                steps: ['Licúa el pepino con agua fría, limón y hojas de menta; cuela y sirve con hielo.']
+            },
+            {
+                id: 'b4', type: 'bebida', emoji: '🥭', name: 'Granizado de maracuyá natural (sin azúcar)', time: '5 min', cal: 35,
+                mamaNote: null,
+                ingredients: [
+                    { name: 'Pulpa de maracuyá natural', qty: 55, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                rawItems: [
+                    { name: 'Maracuyá', qty: 80, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                steps: ['Licúa la pulpa de maracuyá con agua bien fría y bastante hielo hasta lograr punto granizado.']
+            },
+            {
+                id: 'b5', type: 'bebida', emoji: '🧊', name: 'Agua de tamarindo ligera helada', time: '10 min', cal: 40,
+                mamaNote: null,
+                ingredients: [
+                    { name: 'Pulpa de tamarindo natural', qty: 25, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                rawItems: [
+                    { name: 'Pulpa de tamarindo', qty: 25, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                steps: ['Disuelve la pulpa en agua fría, cuela bien y sirve en vaso con mucho hielo.']
+            },
+            {
+                id: 'b6', type: 'bebida', emoji: '🍈', name: 'Guanábana en agua fría (sin azúcar)', time: '5 min', cal: 45,
+                mamaNote: null,
+                ingredients: [
+                    { name: 'Pulpa de guanábana', qty: 75, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                rawItems: [
+                    { name: 'Pulpa de guanábana', qty: 75, unit: 'g', cat: 'Verduras y Frutas' }
+                ],
+                steps: ['Licúa la pulpa de guanábana con agua helada y hielo. Sirve al instante.']
+            },
+            {
+                id: 'b7', type: 'bebida', emoji: '🍑', name: 'Té frío de limón y durazno (sin azúcar)', time: '8 min', cal: 20,
+                mamaNote: null,
+                ingredients: [
+                    { name: 'Bolsita de té negro o verde', qty: 1, unit: 'und', cat: 'Otros' },
+                    { name: 'Durazno en cubitos', qty: 40, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Limón', qty: 0.5, unit: 'und', cat: 'Verduras y Frutas' }
+                ],
+                rawItems: [
+                    { name: 'Bolsitas de té', qty: 1, unit: 'und', cat: 'Otros' },
+                    { name: 'Durazno', qty: 40, unit: 'g', cat: 'Verduras y Frutas' },
+                    { name: 'Limón', qty: 0.5, unit: 'und', cat: 'Verduras y Frutas' }
+                ],
+                steps: ['Prepara el té, déjalo enfriar y sirve con hielo, gotas de limón y cubitos de durazno.']
+            }
+        ];
+
+        let state = {
+            tab: 'family',
+            selectedDay: 0,
+            family: [],
+            weeklyPlan: [],
+            checkedGroceries: {},
+            manualGroceries: [],
+            includeSauces: {}
+        };
+        let currentOpenRecipeId = null;
+
+        function loadState() {
+            const raw = localStorage.getItem('nutrifamilia_v5');
+            if (raw) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    state.family = parsed.family && parsed.family.length ? parsed.family : JSON.parse(JSON.stringify(DEFAULT_FAMILY));
+                    state.weeklyPlan = parsed.weeklyPlan && parsed.weeklyPlan.length === 7 ? parsed.weeklyPlan : buildInitialWeek();
+                    state.checkedGroceries = parsed.checkedGroceries || {};
+                    state.manualGroceries = parsed.manualGroceries || [];
+                    state.includeSauces = parsed.includeSauces || {};
+                    return;
+                } catch (e) {}
+            }
+            state.family = JSON.parse(JSON.stringify(DEFAULT_FAMILY));
+            state.weeklyPlan = buildInitialWeek();
+            state.checkedGroceries = {};
+            state.manualGroceries = [];
+            state.includeSauces = {};
+            saveState();
+        }
+
+        function saveState() {
+            localStorage.setItem('nutrifamilia_v5', JSON.stringify({
+                family: state.family,
+                weeklyPlan: state.weeklyPlan,
+                checkedGroceries: state.checkedGroceries,
+                manualGroceries: state.manualGroceries,
+                includeSauces: state.includeSauces
+            }));
+        }
+
+        function buildInitialWeek() {
+            return [
+                { desayuno: 'd1', almuerzo: 'a1', cena: 'c1', snack: 's1', bebida: 'b1' }, // Lunes
+                { desayuno: 'd2', almuerzo: 'a2', cena: 'c2', snack: 's2', bebida: 'b2' }, // Martes
+                { desayuno: 'd3', almuerzo: 'a3', cena: 'c3', snack: 's3', bebida: 'b3' }, // Miércoles (Bandeja Paisa Fit)
+                { desayuno: 'd4', almuerzo: 'a4', cena: 'c4', snack: 's1', bebida: 'b4' }, // Jueves (Calentado de frijoles)
+                { desayuno: 'd5', almuerzo: 'a5', cena: 'c5', snack: 's2', bebida: 'b5' }, // Viernes
+                { desayuno: 'd6', almuerzo: 'a6', cena: 'c6', snack: 's3', bebida: 'b6' }, // Sábado
+                { desayuno: 'd7', almuerzo: 'a7', cena: 'c7', snack: 's1', bebida: 'b7' }  // Domingo
+            ];
+        }
+
+        function getRecipe(id) {
+            return RECIPES.find(r => r.id === id);
+        }
+
+        // Fórmula Mifflin-St Jeor
+        function calcDailyCalories(m) {
+            const weight = Math.max(20, Number(m.weight) || 60);
+            const height = Math.max(100, Number(m.height) || 160);
+            const age = Math.max(5, Number(m.age) || 25);
+            const act = Number(m.activity) || 1.375;
+
+            const bmr = (10 * weight) + (6.25 * height) - (5 * age) + (m.sex === 'M' ? 5 : -161);
+            const tdee = bmr * act;
+            if (m.goal === 'deficit') return Math.max(1200, Math.round(tdee - 450));
+            return Math.round(tdee);
+        }
+
+        function getPortionFactor(m) {
+            return calcDailyCalories(m) / BASE_CAL;
+        }
+
+        function formatQty(qty, unit) {
+            if (unit === 'und') {
+                const rounded = Math.round(qty * 2) / 2;
+                return `${rounded} und`;
+            }
+            if (qty >= 1000 && unit === 'g') {
+                return `${(qty / 1000).toFixed(2).replace(/\.00$/, '')} kg`;
+            }
+            return `${Math.round(qty)} ${unit}`;
+        }
+
+        // NAVEGACIÓN
+        function switchTab(tab) {
+            state.tab = tab;
+            ['family', 'menu', 'grocery'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+                const dBtn = document.getElementById(`tab-desktop-${t}`);
+                const mBtn = document.getElementById(`tab-mobile-${t}`);
+                if (t === tab) {
+                    dBtn.className = 'nav-btn px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all bg-white text-brand-600 shadow-sm';
+                    mBtn.className = 'nav-btn-m py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition-all bg-white text-brand-600 shadow-sm';
+                } else {
+                    dBtn.className = 'nav-btn px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all text-gray-500 hover:text-gray-800';
+                    mBtn.className = 'nav-btn-m py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition-all text-gray-500';
+                }
+            });
+
+            if (tab === 'family') renderFamily();
+            if (tab === 'menu') renderMenu();
+            if (tab === 'grocery') renderGrocery();
+            lucide.createIcons();
+        }
+
+        // RENDER MI FAMILIA
+        function renderFamily() {
+            const grid = document.getElementById('family-grid');
+            grid.innerHTML = state.family.map(m => {
+                const theme = CARD_THEMES[m.color] || CARD_THEMES.emerald;
+                const kcal = calcDailyCalories(m);
+                const factor = getPortionFactor(m).toFixed(2);
+                const goalBadge = m.goal === 'deficit'
+                    ? `<span class="text-[11px] font-bold bg-coral-100 text-coral-600 px-2.5 py-0.5 rounded-full">Déficit calórico</span>`
+                    : `<span class="text-[11px] font-bold bg-brand-100 text-brand-700 px-2.5 py-0.5 rounded-full">Mantenimiento / Crecimiento</span>`;
+
+                return `
+                <div class="bg-white rounded-3xl border ${theme.border} p-5 shadow-sm card-hover flex flex-col gap-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-center gap-3 flex-1 min-w-0">
+                            <div class="w-11 h-11 rounded-2xl ${theme.iconBg} flex items-center justify-center font-display font-extrabold text-lg shrink-0">
+                                ${(m.name || 'F').charAt(0).toUpperCase()}
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <input type="text" value="${m.name}" onchange="updateMember('${m.id}', 'name', this.value)" class="font-display font-extrabold text-lg text-gray-900 bg-transparent border-b border-transparent hover:border-gray-200 focus:border-brand-400 focus:outline-none w-full truncate">
+                                <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                    ${goalBadge}
+                                    ${m.noFreshVeg ? `<span class="text-[10px] font-bold bg-amberx-100 text-amberx-600 px-2 py-0.5 rounded-full">Sin verduras frescas</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                        ${state.family.length > 1 ? `
+                            <button onclick="removeMember('${m.id}')" title="Eliminar familiar" class="text-gray-300 hover:text-coral-500 p-1.5 rounded-xl hover:bg-coral-50 transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+
+                    <!-- Resultado en vivo -->
+                    <div class="grid grid-cols-2 gap-3 bg-cream rounded-2xl p-3.5 border border-gray-100">
+                        <div>
+                            <p class="text-[11px] font-semibold text-gray-500 uppercase tracking-wide">Meta diaria</p>
+                            <p class="font-display font-extrabold text-xl text-gray-900">${kcal.toLocaleString('es-CO')} <span class="text-xs font-semibold text-gray-500">kcal</span></p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[11px] font-semibold text-gray-500 uppercase tracking-wide">Factor porción</p>
+                            <p class="font-display font-extrabold text-xl text-brand-600">${factor}x</p>
+                        </div>
+                    </div>
+
+                    <!-- Inputs editables -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-500 mb-1">Edad</label>
+                            <input type="number" min="5" max="110" value="${m.age}" oninput="updateMember('${m.id}', 'age', this.value)" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand-400">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-500 mb-1">Peso (kg)</label>
+                            <input type="number" step="0.1" min="15" max="250" value="${m.weight}" oninput="updateMember('${m.id}', 'weight', this.value)" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand-400">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-500 mb-1">Estatura (cm)</label>
+                            <input type="number" min="90" max="230" value="${m.height}" oninput="updateMember('${m.id}', 'height', this.value)" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand-400">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-500 mb-1">Sexo</label>
+                            <select onchange="updateMember('${m.id}', 'sex', this.value)" class="w-full px-2.5 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand-400">
+                                <option value="F" ${m.sex === 'F' ? 'selected' : ''}>Mujer</option>
+                                <option value="M" ${m.sex === 'M' ? 'selected' : ''}>Hombre</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-500 mb-1">Nivel de actividad</label>
+                            <select onchange="updateMember('${m.id}', 'activity', this.value)" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-brand-400">
+                                <option value="1.2" ${Number(m.activity) === 1.2 ? 'selected' : ''}>Sedentario</option>
+                                <option value="1.375" ${Number(m.activity) === 1.375 ? 'selected' : ''}>Ligero (1-3 días)</option>
+                                <option value="1.55" ${Number(m.activity) === 1.55 ? 'selected' : ''}>Moderado (3-5 días)</option>
+                                <option value="1.725" ${Number(m.activity) === 1.725 ? 'selected' : ''}>Intenso (6-7 días)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-500 mb-1">Objetivo</label>
+                            <select onchange="updateMember('${m.id}', 'goal', this.value)" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-brand-400">
+                                <option value="deficit" ${m.goal === 'deficit' ? 'selected' : ''}>Déficit calórico (-450 kcal)</option>
+                                <option value="maintain" ${m.goal === 'maintain' ? 'selected' : ''}>Sin déficit (mantenimiento / crecimiento)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Switch de verduras frescas -->
+                    <label class="flex items-center justify-between gap-3 bg-amberx-50/70 border border-amberx-100 rounded-2xl px-3.5 py-2.5 cursor-pointer select-none">
+                        <span class="text-xs font-bold text-amberx-600 flex items-center gap-1.5">
+                            <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+                            Sin verduras frescas — todo cocido/en guiso
+                        </span>
+                        <input type="checkbox" ${m.noFreshVeg ? 'checked' : ''} onchange="updateMember('${m.id}', 'noFreshVeg', this.checked)" class="w-4 h-4 rounded text-amberx-500 focus:ring-amberx-400">
+                    </label>
+                </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function updateMember(id, field, value) {
+            const m = state.family.find(x => x.id === id);
+            if (!m) return;
+            if (['age', 'weight', 'height', 'activity'].includes(field)) {
+                m[field] = Number(value);
+            } else {
+                m[field] = value;
+            }
+            saveState();
+            renderFamily();
+            updateGroceryBadges();
+        }
+
+        function addNewMember() {
+            const colors = Object.keys(CARD_THEMES);
+            const nextColor = colors[state.family.length % colors.length];
+            state.family.push({
+                id: 'f-' + Date.now(),
+                name: 'Nuevo familiar',
+                age: 25,
+                weight: 65,
+                height: 165,
+                sex: 'F',
+                activity: 1.375,
+                goal: 'maintain',
+                noFreshVeg: false,
+                color: nextColor
+            });
+            saveState();
+            switchTab('family');
+            showToast('¡Familiar agregado! Edita sus medidas.');
+        }
+
+        function removeMember(id) {
+            if (state.family.length <= 1) return;
+            state.family = state.family.filter(x => x.id !== id);
+            saveState();
+            renderFamily();
+            updateGroceryBadges();
+            showToast('Familiar eliminado.');
+        }
+
+        // RENDER MENÚ SEMANAL
+        function renderMenu() {
+            document.getElementById('day-pills').innerHTML = DAYS.map((day, idx) => {
+                const active = idx === state.selectedDay;
+                return `<button onclick="selectDay(${idx})" class="px-4 py-2 rounded-2xl text-sm font-bold shrink-0 transition-all ${active ? 'bg-brand-500 text-white shadow-md shadow-brand-500/25' : 'bg-white text-gray-600 border border-gray-100 hover:bg-gray-50'}">${day}</button>`;
+            }).join('');
+
+            const dayName = DAYS[state.selectedDay];
+            document.getElementById('selected-day-short').textContent = dayName.slice(0, 3).toUpperCase();
+            document.getElementById('selected-day-title').textContent = dayName;
+
+            const plan = state.weeklyPlan[state.selectedDay];
+            const slots = [
+                { key: 'desayuno', label: 'Desayuno', badge: 'bg-amberx-100 text-amberx-600' },
+                { key: 'almuerzo', label: 'Almuerzo', badge: 'bg-brand-100 text-brand-700' },
+                { key: 'cena',     label: 'Cena',     badge: 'bg-sky-100 text-sky-700' },
+                { key: 'snack',    label: 'Snack saludable', badge: 'bg-coral-100 text-coral-600' },
+                { key: 'bebida',   label: 'Bebida sana', badge: 'bg-teal-100 text-teal-700' }
+            ];
+
+            let totalCal = 0;
+            const hasNoFreshMember = state.family.some(m => m.noFreshVeg);
+
+            document.getElementById('meals-container').innerHTML = slots.map(slot => {
+                const r = getRecipe(plan[slot.key]);
+                if (!r) return '';
+                const sauceActive = r.sauceId && state.includeSauces[r.id] && OPTIONAL_SAUCES[r.sauceId];
+                const mealCal = r.cal + (sauceActive ? OPTIONAL_SAUCES[r.sauceId].cal : 0);
+                totalCal += mealCal;
+
+                return `
+                <div class="bg-white rounded-3xl border border-gray-100 p-5 shadow-sm card-hover flex flex-col justify-between gap-4">
+                    <div class="flex items-start justify-between gap-3 cursor-pointer" onclick="openRecipeModal('${r.id}')">
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-12 h-12 rounded-2xl bg-cream border border-gray-100 flex items-center justify-center text-2xl shrink-0">${r.emoji}</div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full ${slot.badge}">${slot.label}</span>
+                                    <span class="text-[11px] font-bold text-gray-400">${r.time}</span>
+                                </div>
+                                <h3 class="font-display font-bold text-base text-gray-900 leading-snug">${r.name}</h3>
+                                <div class="flex flex-wrap items-center gap-2 mt-2">
+                                    <span class="text-xs font-extrabold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-full">${mealCal} kcal base</span>
+                                    ${r.mamaNote && hasNoFreshMember ? `<span class="text-[10px] font-bold text-amberx-600 bg-amberx-50 px-2 py-0.5 rounded-full">🔥 Opción Mamá</span>` : ''}
+                                    ${sauceActive ? `<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">+ Salsa</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-3 border-t border-gray-100">
+                        <button onclick="openRecipeModal('${r.id}')" class="text-xs font-extrabold text-brand-600 hover:text-brand-700 inline-flex items-center gap-1">
+                            Ver porciones y receta
+                            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="swapMeal('${slot.key}')" class="text-xs font-bold text-gray-500 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-xl inline-flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                            Cambiar
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+
+            document.getElementById('day-total-cal').textContent = `${totalCal} kcal`;
+            lucide.createIcons();
+        }
+
+        function selectDay(idx) {
+            state.selectedDay = idx;
+            renderMenu();
+        }
+
+        function swapMeal(slotKey) {
+            const list = RECIPES.filter(r => r.type === slotKey);
+            const currentId = state.weeklyPlan[state.selectedDay][slotKey];
+            const idx = list.findIndex(r => r.id === currentId);
+            const next = list[(idx + 1) % list.length];
+            state.weeklyPlan[state.selectedDay][slotKey] = next.id;
+            saveState();
+            renderMenu();
+            updateGroceryBadges();
+            showToast(`Cambiado a: ${next.name}`);
+        }
+
+        function generateRandomWeek() {
+            const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
+            const alm = shuffle(RECIPES.filter(r => r.type === 'almuerzo'));
+            const cen = shuffle(RECIPES.filter(r => r.type === 'cena'));
+            const beb = shuffle(RECIPES.filter(r => r.type === 'bebida'));
+            const snk = RECIPES.filter(r => r.type === 'snack');
+
+            state.weeklyPlan = DAYS.map((_, i) => ({
+                desayuno: `d${i + 1}`,
+                almuerzo: alm[i].id,
+                cena: cen[i].id,
+                snack: snk[i % snk.length].id,
+                bebida: beb[i].id
+            }));
+            saveState();
+            renderMenu();
+            updateGroceryBadges();
+            showToast('¡Nueva semana de 7 menús distintos generada!');
+        }
+
+        // MODAL RECETA
+        function openRecipeModal(id) {
+            const r = getRecipe(id);
+            if (!r) return;
+            currentOpenRecipeId = id;
+
+            document.getElementById('modal-emoji').textContent = r.emoji;
+            document.getElementById('modal-type-badge').textContent = r.type;
+            document.getElementById('modal-time-badge').innerHTML = `<i data-lucide="clock" class="w-3.5 h-3.5"></i> ${r.time}`;
+            document.getElementById('modal-cal-badge').textContent = `${r.cal} kcal base`;
+            document.getElementById('modal-title').textContent = r.name;
+
+            const hasNoFreshMember = state.family.some(m => m.noFreshVeg);
+            const mamaBox = document.getElementById('modal-mama-box');
+            if (r.mamaNote && hasNoFreshMember) {
+                mamaBox.classList.remove('hidden');
+                document.getElementById('modal-mama-note').textContent = r.mamaNote;
+            } else {
+                mamaBox.classList.add('hidden');
+            }
+
+            const sauceBox = document.getElementById('modal-sauce-box');
+            if (r.sauceId && OPTIONAL_SAUCES[r.sauceId]) {
+                const s = OPTIONAL_SAUCES[r.sauceId];
+                sauceBox.classList.remove('hidden');
+                document.getElementById('modal-sauce-emoji').textContent = s.emoji;
+                document.getElementById('modal-sauce-name').textContent = `${s.name} (+${s.cal} kcal base)`;
+                document.getElementById('modal-sauce-desc').textContent = s.desc;
+                document.getElementById('modal-sauce-toggle').checked = !!state.includeSauces[r.id];
+            } else {
+                sauceBox.classList.add('hidden');
+            }
+
+            document.getElementById('modal-portions-grid').innerHTML = state.family.map(m => {
+                const factor = getPortionFactor(m);
+                const theme = CARD_THEMES[m.color] || CARD_THEMES.emerald;
+                const portionCal = Math.round(r.cal * factor);
+
+                return `
+                <div class="bg-white rounded-2xl border ${theme.border} p-4 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-gray-100">
+                            <p class="font-display font-bold text-sm text-gray-900 truncate">${m.name}</p>
+                            <span class="text-[11px] font-bold ${theme.badge} px-2 py-0.5 rounded-full shrink-0">${portionCal} kcal</span>
+                        </div>
+                        <ul class="space-y-1.5">
+                            ${r.ingredients.map(ing => `
+                                <li class="flex justify-between text-xs">
+                                    <span class="text-gray-600 pr-2">${ing.name}</span>
+                                    <span class="font-extrabold text-gray-900 shrink-0">${formatQty(ing.qty * factor, ing.unit)}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                    ${m.noFreshVeg ? `<p class="mt-2.5 text-[10px] font-bold text-amberx-600 bg-amberx-50 px-2 py-1 rounded-lg">🔥 Todo cocido / en guiso</p>` : ''}
+                </div>`;
+            }).join('');
+
+            document.getElementById('modal-steps').innerHTML = r.steps.map((s, i) => `
+                <li class="flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-full bg-coral-500 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+                    <p class="text-sm text-gray-700 leading-relaxed">${s}</p>
+                </li>
+            `).join('');
+
+            document.getElementById('recipe-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function toggleOptionalSauce() {
+            if (!currentOpenRecipeId) return;
+            const checked = document.getElementById('modal-sauce-toggle').checked;
+            state.includeSauces[currentOpenRecipeId] = checked;
+            saveState();
+            updateGroceryBadges();
+            if (state.tab === 'menu') renderMenu();
+            showToast(checked ? 'Salsa opcional añadida a la receta y al súper.' : 'Salsa opcional quitada.');
+        }
+
+        function closeRecipeModal() {
+            document.getElementById('recipe-modal').classList.add('hidden');
+        }
+
+        // Cerrar modal al hacer clic fuera
+        document.getElementById('recipe-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'recipe-modal') closeRecipeModal();
+        });
+
+        // LISTA DEL SÚPER
+        function buildGroceryItems() {
+            const totalFactor = state.family.reduce((sum, m) => sum + getPortionFactor(m), 0);
+            const map = {};
+
+            const addRaw = (ing) => {
+                const key = `${ing.name}|${ing.unit}|${ing.cat}`;
+                if (!map[key]) map[key] = { name: ing.name, unit: ing.unit, cat: ing.cat, qty: 0 };
+                map[key].qty += ing.qty * totalFactor;
+            };
+
+            state.weeklyPlan.forEach(day => {
+                ['desayuno', 'almuerzo', 'cena', 'snack', 'bebida'].forEach(slot => {
+                    const r = getRecipe(day[slot]);
+                    if (!r) return;
+                    (r.rawItems || r.ingredients).forEach(addRaw);
+                    if (r.sauceId && state.includeSauces[r.id] && OPTIONAL_SAUCES[r.sauceId]) {
+                        OPTIONAL_SAUCES[r.sauceId].rawItems.forEach(addRaw);
+                    }
+                });
+            });
+
+            const items = Object.values(map).map(x => ({
+                id: 'auto-' + x.name,
+                name: x.name,
+                qtyText: formatQty(x.qty, x.unit),
+                cat: x.cat,
+                manual: false
+            }));
+            return items.concat(state.manualGroceries);
+        }
+
+        function updateGroceryBadges() {
+            const items = buildGroceryItems();
+            const pending = items.filter(i => !state.checkedGroceries[i.id]).length;
+            const d = document.getElementById('grocery-badge-desktop');
+            const m = document.getElementById('grocery-badge-mobile');
+            if (d) d.textContent = pending;
+            if (m) m.textContent = pending;
+        }
+
+        function renderGrocery() {
+            document.getElementById('grocery-family-count').textContent = state.family.length;
+            const items = buildGroceryItems();
+            updateGroceryBadges();
+
+            const cats = [
+                { name: 'Carnes y Huevos', icon: 'drumstick', color: 'text-coral-500' },
+                { name: 'Verduras y Frutas', icon: 'carrot', color: 'text-brand-600' },
+                { name: 'Despensa y Granos', icon: 'wheat', color: 'text-amberx-600' },
+                { name: 'Lácteos', icon: 'milk', color: 'text-sky-600' },
+                { name: 'Otros', icon: 'sparkles', color: 'text-violet-600' }
+            ];
+
+            document.getElementById('grocery-container').innerHTML = cats.map(c => {
+                const catItems = items.filter(i => i.cat === c.name);
+                if (!catItems.length) return '';
+                return `
+                <div class="bg-white rounded-3xl border border-gray-100 p-5 shadow-sm">
+                    <h3 class="font-display font-bold text-base text-gray-900 mb-3 flex items-center gap-2">
+                        <i data-lucide="${c.icon}" class="w-4 h-4 ${c.color}"></i>
+                        ${c.name}
+                        <span class="text-xs font-semibold text-gray-400 ml-auto">${catItems.length}</span>
+                    </h3>
+                    <ul class="divide-y divide-gray-100">
+                        ${catItems.map(item => {
+                            const checked = !!state.checkedGroceries[item.id];
+                            return `
+                            <li class="py-2.5 flex items-center justify-between gap-3">
+                                <label class="flex items-center gap-3 cursor-pointer flex-1 min-w-0">
+                                    <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleGroceryItem('${item.id}')" class="w-4 h-4 rounded text-brand-500 focus:ring-brand-400 shrink-0">
+                                    <span class="text-sm font-medium ${checked ? 'line-through text-gray-400' : 'text-gray-800'} truncate">${item.name}</span>
+                                </label>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <span class="text-xs font-extrabold ${checked ? 'text-gray-300' : 'text-brand-700 bg-brand-50'} px-2.5 py-0.5 rounded-full">${item.qtyText}</span>
+                                    ${item.manual ? `<button onclick="removeManualGrocery('${item.id}')" class="text-gray-300 hover:text-coral-500"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : ''}
+                                </div>
+                            </li>`;
+                        }).join('')}
+                    </ul>
+                </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function toggleGroceryItem(id) {
+            state.checkedGroceries[id] = !state.checkedGroceries[id];
+            saveState();
+            renderGrocery();
+        }
+
+        function clearCheckedGroceries() {
+            state.checkedGroceries = {};
+            saveState();
+            renderGrocery();
+            showToast('Se desmarcaron todos los artículos.');
+        }
+
+        function addManualGrocery(e) {
+            e.preventDefault();
+            const name = document.getElementById('manual-name').value.trim();
+            const qtyText = document.getElementById('manual-qty').value.trim() || '1 und';
+            const cat = document.getElementById('manual-cat').value;
+            if (!name) return;
+
+            state.manualGroceries.push({
+                id: 'man-' + Date.now(),
+                name,
+                qtyText,
+                cat,
+                manual: true
+            });
+            document.getElementById('manual-name').value = '';
+            document.getElementById('manual-qty').value = '';
+            saveState();
+            renderGrocery();
+            showToast('Artículo añadido a la lista.');
+        }
+
+        function removeManualGrocery(id) {
+            state.manualGroceries = state.manualGroceries.filter(i => i.id !== id);
+            saveState();
+            renderGrocery();
+        }
+
+        function copyGroceryList() {
+            const items = buildGroceryItems().filter(i => !state.checkedGroceries[i.id]);
+            const text = 'Lista de Supermercado - NutriFamilia:\n\n' +
+                items.map(i => `• ${i.name}: ${i.qtyText}`).join('\n');
+
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast('¡Lista copiada al portapapeles!');
+            } catch (e) {
+                showToast('No se pudo copiar automáticamente.');
+            }
+            document.body.removeChild(temp);
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+        }
+
+        // INICIALIZACIÓN
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            updateGroceryBadges();
+            switchTab('family');
+        });
+    </script>
+</body>
+</html>
